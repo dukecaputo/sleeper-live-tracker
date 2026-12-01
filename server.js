@@ -49,7 +49,15 @@ if (process.argv.includes('--check')) {
     }
 
     let filePath = parsed.pathname === '/' ? '/index.html' : parsed.pathname;
-    const fullPath = path.join(__dirname, 'public', path.normalize(filePath).replace(/^(\.\.[\/\\])+/, ''));
+    let fullPath = path.join(__dirname, 'public', path.normalize(filePath).replace(/^(\.\.[\/\\])+/, ''));
+    if (fs.existsSync(fullPath) && fs.statSync(fullPath).isDirectory()) {
+      if (!parsed.pathname.endsWith('/')) {
+        res.writeHead(301, { Location: `${parsed.pathname}/${parsed.search}` });
+        res.end();
+        return;
+      }
+      fullPath = path.join(fullPath, 'index.html');
+    }
     fs.readFile(fullPath, (err, content) => {
       if (err) {
         res.writeHead(404, { 'Content-Type': 'text/plain' });
